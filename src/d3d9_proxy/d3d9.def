@@ -1,0 +1,19 @@
+LIBRARY d3d9.dll
+EXPORTS
+    Direct3DCreate9 = fve_Direct3DCreate9@4
+    Direct3DCreate9Ex = fve_thunk_Direct3DCreate9Ex
+    Direct3DCreate9On12 = fve_thunk_Direct3DCreate9On12
+    Direct3DCreate9On12Ex = fve_thunk_Direct3DCreate9On12Ex
+    D3DPERF_BeginEvent = fve_thunk_D3DPERF_BeginEvent
+    D3DPERF_EndEvent = fve_thunk_D3DPERF_EndEvent
+    D3DPERF_GetStatus = fve_thunk_D3DPERF_GetStatus
+    D3DPERF_QueryRepeatFrame = fve_thunk_D3DPERF_QueryRepeatFrame
+    D3DPERF_SetMarker = fve_thunk_D3DPERF_SetMarker
+    D3DPERF_SetOptions = fve_thunk_D3DPERF_SetOptions
+    D3DPERF_SetRegion = fve_thunk_D3DPERF_SetRegion
+    DebugSetLevel = fve_thunk_DebugSetLevel
+    DebugSetMute = fve_thunk_DebugSetMute
+    Direct3D9EnableMaximizedWindowedModeShim = fve_thunk_Direct3D9EnableMaximizedWindowedModeShim
+    Direct3DShaderValidatorCreate9 = fve_thunk_Direct3DShaderValidatorCreate9
+    PSGPError = fve_thunk_PSGPError
+    PSGPSampleTexture = fve_thunk_PSGPSampleTexture

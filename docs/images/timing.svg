@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="300" rx="16" fill="#10151f"/>
+  <text x="30" y="42" fill="#e9eef7" font-size="20" font-weight="600">Fable's world ticks 15 times a second. Your monitor doesn't.</text>
+  <text x="30" y="66" fill="#9fb0c8" font-size="13">Each displayed frame is placed between two world updates using the time it will actually reach the screen, not a VSync guess.</text>
+  <!-- world ticks -->
+  <text x="30" y="118" fill="#e9c46a" font-size="14" font-weight="600">World update (15 Hz)</text>
+  <line x1="200" y1="112" x2="930" y2="112" stroke="#3a465c" stroke-width="2"/>
+  <g fill="#e9c46a">
+    <rect x="200" y="98" width="10" height="28" rx="3"/><rect x="443" y="98" width="10" height="28" rx="3"/>
+    <rect x="686" y="98" width="10" height="28" rx="3"/><rect x="920" y="98" width="10" height="28" rx="3"/>
+  </g>
+  <!-- frames: retail -->
+  <text x="30" y="178" fill="#e07a5f" font-size="14" font-weight="600">Original timing</text>
+  <line x1="200" y1="172" x2="930" y2="172" stroke="#3a465c" stroke-width="2"/>
+  <g fill="#e07a5f">
+    <circle cx="215" cy="172" r="5"/><circle cx="248" cy="172" r="5"/><circle cx="270" cy="172" r="5"/><circle cx="318" cy="172" r="5"/>
+    <circle cx="336" cy="172" r="5"/><circle cx="381" cy="172" r="5"/><circle cx="397" cy="172" r="5"/><circle cx="452" cy="172" r="5"/>
+    <circle cx="470" cy="172" r="5"/><circle cx="520" cy="172" r="5"/><circle cx="531" cy="172" r="5"/><circle cx="590" cy="172" r="5"/>
+    <circle cx="611" cy="172" r="5"/><circle cx="655" cy="172" r="5"/><circle cx="690" cy="172" r="5"/><circle cx="712" cy="172" r="5"/>
+    <circle cx="768" cy="172" r="5"/><circle cx="781" cy="172" r="5"/><circle cx="838" cy="172" r="5"/><circle cx="851" cy="172" r="5"/><circle cx="905" cy="172" r="5"/>
+  </g>
+  <text x="565" y="200" text-anchor="middle" fill="#9fb0c8" font-size="12">uneven frames, positions estimated from VSync: judder at high refresh rates</text>
+  <!-- frames: reforged -->
+  <text x="30" y="246" fill="#81b29a" font-size="14" font-weight="600">Albion Reforged</text>
+  <line x1="200" y1="240" x2="930" y2="240" stroke="#3a465c" stroke-width="2"/>
+  <g fill="#81b29a">
+    <circle cx="215" cy="240" r="5"/><circle cx="250" cy="240" r="5"/><circle cx="285" cy="240" r="5"/><circle cx="320" cy="240" r="5"/>
+    <circle cx="355" cy="240" r="5"/><circle cx="390" cy="240" r="5"/><circle cx="425" cy="240" r="5"/><circle cx="460" cy="240" r="5"/>
+    <circle cx="495" cy="240" r="5"/><circle cx="530" cy="240" r="5"/><circle cx="565" cy="240" r="5"/><circle cx="600" cy="240" r="5"/>
+    <circle cx="635" cy="240" r="5"/><circle cx="670" cy="240" r="5"/><circle cx="705" cy="240" r="5"/><circle cx="740" cy="240" r="5"/>
+    <circle cx="775" cy="240" r="5"/><circle cx="810" cy="240" r="5"/><circle cx="845" cy="240" r="5"/><circle cx="880" cy="240" r="5"/><circle cx="915" cy="240" r="5"/>
+  </g>
+  <text x="565" y="268" text-anchor="middle" fill="#9fb0c8" font-size="12">evenly paced frames, each one interpolated for its real present time</text>
+</svg>
