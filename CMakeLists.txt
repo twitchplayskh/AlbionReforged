@@ -19,7 +19,22 @@ set(ZLIB_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
 set(ZLIBNG_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
 set(WITH_GTEST OFF CACHE BOOL "" FORCE)
 set(ZLIB_SYMBOL_PREFIX "fve_" CACHE STRING "" FORCE)
-add_subdirectory(third_party/zlib-ng EXCLUDE_FROM_ALL)
+# Uses a local checkout in third_party/zlib-ng when there is one, otherwise downloads the pinned
+# release from GitHub at configure time (so the repository does not carry zlib-ng's sources).
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/zlib-ng/CMakeLists.txt")
+  add_subdirectory(third_party/zlib-ng EXCLUDE_FROM_ALL)
+else()
+  include(FetchContent)
+  FetchContent_Declare(zlibng
+    GIT_REPOSITORY https://github.com/zlib-ng/zlib-ng.git
+    GIT_TAG 12731092979c6d07f42da27da673a9f6c7b13586   # 2.3.3
+    GIT_SHALLOW FALSE)
+  FetchContent_GetProperties(zlibng)
+  if(NOT zlibng_POPULATED)
+    FetchContent_Populate(zlibng)
+  endif()
+  add_subdirectory(${zlibng_SOURCE_DIR} ${zlibng_BINARY_DIR} EXCLUDE_FROM_ALL)
+endif()
 # Called from game code, which only guarantees 4-byte stack alignment: realign for SSE/AVX.
 target_compile_options(zlib-ng PRIVATE -mstackrealign)
 

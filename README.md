@@ -57,8 +57,8 @@ an overlay.
 
 ## Install
 
-1. Download the latest release.
-2. Copy its contents into the folder that contains `Fable.exe`, for example
+1. Download `AlbionReforged-<version>.zip` from the latest release.
+2. Extract it into the folder that contains `Fable.exe`, for example
    `C:\Program Files (x86)\Steam\steamapps\common\Fable The Lost Chapters`:
    ```
    d3d9.dll
@@ -125,8 +125,9 @@ Every setting appears in the game's **Video Options** and is saved to `FableVulk
 
 ## Building from source
 
-You need **mingw-w64 i686** (GCC 13, posix threads), **CMake ≥ 3.20** and **Ninja**. `Fable.exe` is
-32-bit, and so is everything here.
+You need **mingw-w64 i686** (GCC 13, posix threads), **CMake ≥ 3.20**, **Ninja** and **Git**.
+`Fable.exe` is 32-bit, and so is everything here. CMake downloads zlib-ng 2.3.3 from GitHub the first
+time it configures, or uses a checkout in `third_party/zlib-ng` if you place one there.
 
 ```sh
 cmake -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-i686.cmake -DCMAKE_BUILD_TYPE=Release
@@ -143,6 +144,7 @@ meson setup --cross-file build-win32.txt --buildtype release \
 ninja -C build32          # rename src/d3d9/d3d9.dll to dxvk_d3d9.dll
 ```
 
+`tools/package_release.sh <dxvk d3d9.dll>` builds the mod and writes the release zip to `dist/`.
 `tools/gen_com_wrappers.py` regenerates the Direct3D 9 COM forwarding classes from the mingw headers.
 
 <details>
@@ -161,7 +163,7 @@ src/
   compatibility/   executable check, zlib-ng inflate
   hooks/           verified call-site and vtable patches
 docs/              design notes, verification report, README images
-third_party/       zlib-ng, DXVK licence and the optional DXVK patch
+third_party/       DXVK and zlib-ng licences, the optional DXVK patch
 tools/             wrapper generator, front-end definition tools
 ```
 
