@@ -14,16 +14,15 @@ All notable changes to Albion Reforged. Versions follow [Semantic Versioning](ht
   stick scrolls the description.
 - **Console quest board.** The Heroes' Guild *Available Quests* board opens in its console layout
   while a controller is in use.
+- **Console teleport screen.** The *World Cullis Gates* teleport and map screen opens in its console
+  layout while a controller is in use.
 - **The resolution list follows Screen Aspect Ratio.** With 4:3 selected, the Resolution option only
   offers 4:3 resolutions, up to 2880×2160 on a 4K screen. With 16:9 selected it only offers 16:9
-  ones, up to 3840×2160. Auto uses your monitor's shape. Changing the aspect ratio moves the
-  resolution to the matching one at the same height, and both rows on the options page update
+  ones, up to 3840×2160. Auto uses your monitor's shape. Changing the aspect ratio jumps to the
+  largest resolution of that shape your monitor supports, and both rows on the options page update
   straight away.
 
 ### Fixed
-- Loading-screen hints and pre-rendered video subtitles were drawn at a quarter size in the top-left
-  part of the screen when UI Scale enlarged the interface. They are now scaled and centred like the
-  rest of the interface.
 - The game could start in 4:3 after a launch: the default 1024×768 resolution the game uses before
   loading your profile was taken as a resolution choice. The Screen Aspect Ratio setting now decides
   the resolution when a profile loads.
@@ -35,6 +34,10 @@ All notable changes to Albion Reforged. Versions follow [Semantic Versioning](ht
 ### Changed
 - Picking a resolution no longer changes Screen Aspect Ratio. The aspect setting decides which
   resolutions you can pick.
+
+### Known issues
+- With UI Scale enlarging the interface (for example at 4K), loading-screen hints and the subtitles
+  of pre-rendered videos are still drawn small and off-centre. In-game cutscene subtitles are fine.
 
 ## [0.1.0]
 

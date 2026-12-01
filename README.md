@@ -89,7 +89,7 @@ Every setting appears in the game's **Video Options** and is saved to `FableVulk
 | Experimental Render Interpolation | On · Off | Off | immediately |
 | Modern Fullscreen Handling | On · Off | On | next display reset |
 | UI Scale | 100 % … 250 % · Auto | 100 % | next launch |
-| Screen Aspect Ratio *(game setting)* | Auto · 4:3 · 16:9 | Auto | on Apply — the Resolution list then offers only that shape (up to 2880×2160 for 4:3, 3840×2160 for 16:9 on a 4K screen) |
+| Screen Aspect Ratio *(game setting)* | Auto · 4:3 · 16:9 | Auto | on Apply — switches to the largest resolution of that shape, and the Resolution list then offers only that shape (up to 2880×2160 for 4:3, 3840×2160 for 16:9 on a 4K screen) |
 | Field of View | Default · +5° … +30° | Default | immediately |
 | Walking Camera Bob | On · Off | On | immediately |
 | Cinematic Black Bars | On · Off | Off | immediately |
@@ -124,8 +124,8 @@ Every setting appears in the game's **Video Options** and is saved to `FableVulk
   to slots the console way.
 * **The title screen** says *Press Any Button To Continue* while a pad is connected, and any button does.
 * **Console screens in place of the PC windows.** While a pad is in use, the Quest Start and Quest
-  Completed screens, the Heroes' Guild quest board and the Experience Spending screen open in their
-  console layouts (A / B to continue, the right stick scrolls descriptions). With keyboard and mouse
+  Completed screens, the Heroes' Guild quest board, the Experience Spending screen and the World
+  Cullis Gates teleport screen open in their console layouts (A / B to continue, the right stick scrolls descriptions). With keyboard and mouse
   you get the PC windows as before.
 
 ## Building from source
@@ -197,6 +197,8 @@ live is listed in [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
 ## Known limitations
 
 * Button prompts use the Xbox icons with every controller. PlayStation icons are planned.
+* With UI Scale above 100 %, loading-screen hints and pre-rendered video subtitles are still drawn
+  small and off-centre.
 * Engine patches only apply to the Steam `Fable.exe` (2005-07-15). Other builds get the renderer
   features only.
 

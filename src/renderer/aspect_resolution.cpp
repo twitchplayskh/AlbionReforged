@@ -86,6 +86,24 @@ bool Table(void* prof, Mode*& b, int& n) {
     n = b && e > b ? (int)(e - b) : 0;
     return n > 0;
 }
+// The largest resolution of the aspect's shape that fits the monitor (e.g. 2880x2160 for 4:3 and
+// 3840x2160 for 16:9 on a 4K screen), keeping the current colour depth and refresh rate if it can.
+int MaxResolution(void* prof, int aspect) {
+    Mode* b;
+    int n;
+    if (!Table(prof, b, n)) return -1;
+    const int cur = I(prof, 0x48);
+    const Mode now = cur >= 0 && cur < n ? b[cur] : b[0];
+    const uint32_t sw = (uint32_t)GetSystemMetrics(SM_CXSCREEN), sh = (uint32_t)GetSystemMetrics(SM_CYSCREEN);
+    int best = -1;
+    for (int i = 0; i < n; ++i) {
+        if (!Matches(b[i], aspect) || b[i].bpp != now.bpp) continue;
+        if (sw && sh && (b[i].w > sw || b[i].h > sh)) continue;
+        if (best < 0 || b[i].h > b[best].h || (b[i].h == b[best].h && b[i].refresh == now.refresh)) best = i;
+    }
+    if (best >= 0) FVE_LOG("aspect: setting %d -> largest resolution %ux%u", aspect, b[best].w, b[best].h);
+    return best;
+}
 void ShowResolution(int idx) {
     if (!FrontEndVideoShowResolution(idx)) PcVideoShowResolution(idx);
 }
@@ -129,7 +147,7 @@ __attribute__((thiscall)) void Hook_SetResolution(void* prof, int value, uint32_
 __attribute__((thiscall)) void Hook_SetAspect(void* prof, int value, uint32_t save) {
     reinterpret_cast<SetFn>(kSetAspect)(prof, value, save);
     if (value < 0 || value > 2) return;
-    const int to = MatchingResolution(prof, value);
+    const int to = MaxResolution(prof, value);
     if (to < 0) return;
     reinterpret_cast<SetFn>(kSetResolution)(prof, to, save);
     ShowResolution(to);

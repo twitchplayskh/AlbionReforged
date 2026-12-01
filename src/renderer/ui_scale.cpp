@@ -38,12 +38,10 @@ constexpr uint32_t kRealCallers[] = {
 // The older immediate 2D path (Add2DTri / Add2DLine, used by movies, loading screens and some
 // text) maps pixel coordinates to clip space with the view rectangle at CDisplay+0x204 (in real
 // pixels, from GetViewRect 0xA0AAA0). Its callers now work in interface pixels, so those reads
-// get the rectangle in interface pixels too. AddText (0x9DB700: loading-screen hints, movie
-// subtitles) keeps the rectangle with its text, so it gets the same.
+// get the rectangle in interface pixels too.
 constexpr uint32_t kGetViewRect = 0x00A0AAA0;
 constexpr uint32_t kViewRectSites[] = {0x009DC05E, 0x009DC07A, 0x009DC0F7, 0x009DC113, 0x009DC184, 0x009DC1A0,
-                                       0x009DC23A, 0x009DC2EE, 0x009DC30A, 0x009DC387, 0x009DC3A3, 0x009DC43D,
-                                       0x009DB738};
+                                       0x009DC23A, 0x009DC2EE, 0x009DC30A, 0x009DC387, 0x009DC3A3, 0x009DC43D};
 std::unique_ptr<CallSitePatch> g_rectSites[sizeof(kViewRectSites) / sizeof(kViewRectSites[0])];
 
 int g_percent = 100;   // 0 = auto
