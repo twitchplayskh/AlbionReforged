@@ -1,0 +1,28 @@
+# Build output
+/build/
+/build-*/
+*.dll
+*.exe
+*.obj
+*.o
+*.a
+
+# Logs and per-run data produced by the mod
+*.log
+*.frames.csv
+FrameLogs/
+TexDump/
+
+# Local settings and editor files
+FableVulkanEnhanced.ini
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Release packages
+/dist/
+
+# zlib-ng is downloaded by CMake at configure time (a local checkout here is used if present)
+/third_party/zlib-ng/

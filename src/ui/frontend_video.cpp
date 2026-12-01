@@ -198,6 +198,20 @@ void FrontEndVideoListState(void* listPtr, int state) {
         if (state == 6) g_window.Top();
     }
     if (state != 5 || !nui::Available()) return;
+    // Back in the main menu after playing, the front end has been rebuilt: a new Video Options list.
+    // The old one went with the old front end; our references to its parts are left alone (the
+    // game may still point at them) and everything is built again for the new list.
+    if (g_list && list != g_list) {
+        g_rows.Retire();
+        g_window.Detach();
+        for (Part* p : {&g_track, &g_thumb, &g_upButton, &g_downButton}) *p = Part{};
+        g_haveBar = false;
+        g_dragging = false;
+        g_up = false;
+        g_list = nullptr;
+        g_cleared = true;
+        FVE_LOG("fe-video: new Video Options list (front end rebuilt)");
+    }
     if (!g_list || list == g_list) g_open = true;
     *reinterpret_cast<int*>(static_cast<uint8_t*>(list) + 0x15C) = 0;   // always open on the first row
     if (!g_list) {
@@ -251,5 +265,21 @@ void FrontEndVideoPresent() {
 }
 
 void FrontEndVideoCommit() { SaveNow("Apply"); }
+
+bool FrontEndVideoShowAspect(int value) {
+    if (!g_open || !g_list || GetTickCount64() - g_lastUpdate > 250) return false;
+    nui::Component* s = nui::FindChild(g_list, "UI_OPTIONS_SCREEN_ASPECT_RATIO_TEXT_SLIDER");
+    if (!s) return false;
+    nui::ChangeSliderIndex(s, value);
+    return true;
+}
+
+bool FrontEndVideoShowResolution(int value) {
+    if (!g_open || !g_list || GetTickCount64() - g_lastUpdate > 250) return false;
+    nui::Component* s = nui::FindChild(g_list, "UI_OPTIONS_RESOLUTION_TEXT_SLIDER");
+    if (!s) return false;
+    nui::ChangeSliderIndex(s, value);
+    return true;
+}
 
 }  // namespace fve

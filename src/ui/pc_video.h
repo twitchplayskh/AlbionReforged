@@ -4,4 +4,7 @@
 namespace fve {
 void InstallPcVideo();
 void PcVideoFrame();
+// The page is open: its Screen Aspect Ratio row shows `value` (the resolution changed it).
+bool PcVideoShowAspect(int value);
+bool PcVideoShowResolution(int value);   // same for the Resolution slider
 }  // namespace fve

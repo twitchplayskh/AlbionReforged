@@ -12,6 +12,9 @@
 #include "ui/pc_video.h"
 #include "ui/frontend_video.h"
 #include "ui/pause_menu.h"
+#include "ui/quest_screens.h"
+#include "ui/exp_screen.h"
+#include "ui/quest_board.h"
 #include "menu/xbox_ui.h"
 #include "renderer/aspect_resolution.h"
 #include "renderer/letterbox.h"
@@ -47,6 +50,9 @@ void Engine::Install() {
     InstallSmoothCursor();
     InstallPcVideo();
     InstallPauseMenu();
+    InstallQuestScreens();
+    InstallExperienceScreen();
+    InstallQuestBoard();
     FVE_LOG("engine: patches installed");
 }
 

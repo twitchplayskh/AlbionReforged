@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(AlbionReforged VERSION 0.1.0 DESCRIPTION "Albion Reforged - Vulkan, 4K and controller overhaul for Fable: The Lost Chapters" LANGUAGES C CXX)
+project(AlbionReforged VERSION 0.2.0 DESCRIPTION "Albion Reforged - Vulkan, 4K and controller overhaul for Fable: The Lost Chapters" LANGUAGES C CXX)
 
 # 32-bit Windows DLL. Build with the i686 mingw-w64 toolchain file:
 #   cmake -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-i686.cmake -DCMAKE_BUILD_TYPE=Release

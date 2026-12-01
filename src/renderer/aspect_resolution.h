@@ -1,11 +1,11 @@
-// Screen Aspect Ratio -> resolution. Choosing 4:3 switches the resolution to the 4:3 one of
-// the same height (e.g. 3840x2160 -> 2880x2160), so the game lays out and draws a genuine 4:3
-// picture (HUD included), shown pillarboxed. Choosing 16:9 switches back the same way.
+// Screen Aspect Ratio -> resolution. The aspect setting decides which resolutions can be chosen:
+// 4:3 offers only 4:3 ones (up to 2880x2160 on a 4K screen), 16:9 only 16:9 ones (up to
+// 3840x2160), Auto the monitor's shape. Choosing an aspect moves the resolution to that shape at
+// the same height, so the game lays out and draws a genuine 4:3 picture, shown pillarboxed.
 #pragma once
 namespace fve {
 void InstallAspectResolution();
-// Called by the Video Options Apply hook before the game applies: moves the profile's
-// resolution to the one matching the Screen Aspect Ratio (4:3 or 16:9) at the same height.
-void AdjustResolutionForAspect(void* profile);
-
+// Called by the Video Options Apply hook and on profile load: moves the profile's resolution to
+// the one matching the Screen Aspect Ratio at the same height.
+void AdjustResolutionForAspect(void* profile, bool profileLoad = false);
 }

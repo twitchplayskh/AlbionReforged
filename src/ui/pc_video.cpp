@@ -313,4 +313,20 @@ void PcVideoFrame() {
     if (const int n = g_rows.SaveChanges()) FVE_LOG("pc-video: %d setting(s) saved", n);
 }
 
+bool PcVideoShowAspect(int value) {
+    if (!PageAlive()) return false;
+    nui::Component* s = nui::FindChild(g_list, "PC_OPTIONS_SCREEN_ASPECT_RATIO_TEXT_SLIDER");
+    if (!s) return false;
+    nui::ChangeSliderIndex(s, value);
+    return true;
+}
+
+bool PcVideoShowResolution(int value) {
+    if (!PageAlive()) return false;
+    nui::Component* s = nui::FindChild(g_list, "PC_OPTIONS_RESOLUTION_TEXT_SLIDER");
+    if (!s) return false;
+    nui::ChangeSliderIndex(s, value);
+    return true;
+}
+
 }  // namespace fve

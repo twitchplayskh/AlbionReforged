@@ -2,6 +2,8 @@
 #include "common/log.h"
 #include "hooks/patch.h"
 #include "compatibility/version.h"
+#include "ui/frontend_video.h"
+#include "ui/pc_video.h"
 
 #include <cstdint>
 #include <cstring>
@@ -12,37 +14,15 @@ namespace fve {
 namespace {
 
 // CUserProfileManager video setters, each (int value, bool save): store the value (and the
-// pending copy when +0xC is set), ApplyValues, optionally Save. Reimplemented here so the
-// Screen Aspect Ratio setter can move the resolution along with it.
+// pending copy when +0xC is set), ApplyValues, optionally Save.
 constexpr uint32_t kSetResolution = 0x0040B690;   // +0x48 (pending +0x104)
 constexpr uint32_t kSetAspect = 0x0040B710;       // +0x74 (pending +0x128)
-constexpr uint32_t kApplyValues = 0x00407370;
-constexpr uint32_t kSave = 0x0040A740;
 
 struct Mode { uint32_t w, h, bpp, refresh; };   // resolution table (+0x80/+0x84)
 
 using TC0 = void(__attribute__((thiscall))*)(void*);
 uint8_t* P8(void* p) { return reinterpret_cast<uint8_t*>(p); }
 int& I(void* p, uint32_t off) { return *reinterpret_cast<int*>(P8(p) + off); }
-
-const char* ModeText(void* prof, int idx, char* buf) {
-    Mode* b = *reinterpret_cast<Mode**>(P8(prof) + 0x80);
-    Mode* e = *reinterpret_cast<Mode**>(P8(prof) + 0x84);
-    if (!b || idx < 0 || idx >= e - b) { sprintf(buf, "#%d(out of %d)", idx, b ? (int)(e - b) : 0); return buf; }
-    sprintf(buf, "#%d %ux%u bpp %u r %u", idx, b[idx].w, b[idx].h, b[idx].bpp, b[idx].refresh);
-    return buf;
-}
-
-void Store(void* prof, uint32_t field, uint32_t pending, int v, bool save) {
-    if (P8(prof)[0xC]) I(prof, pending) = v;
-    I(prof, field) = v;
-    reinterpret_cast<TC0>(kApplyValues)(prof);
-    if (save) reinterpret_cast<TC0>(kSave)(prof);
-}
-
-// The aspect change moved the resolution from `from` to `to`; the options screen may then
-// re-send its (unchanged) resolution choice, which must not undo that.
-int g_from = -1, g_to = -1;
 
 // Shape for a Screen Aspect Ratio value: 1 = 4:3, 2 = 16:9, 0 (Auto) = the monitor's own shape.
 void ShapeFor(int aspect, uint32_t* num, uint32_t* den) {
@@ -88,16 +68,73 @@ int MatchingResolution(void* prof, int aspect) {
 }  // namespace fve
 
 namespace fve {
-void AdjustResolutionForAspect(void* prof) {
+// Screen Aspect Ratio decides which resolutions can be chosen: 4:3 offers only 4:3 resolutions
+// (up to 2880x2160 on a 4K screen), 16:9 only 16:9 ones (up to 3840x2160), Auto the monitor's
+// own shape. The resolution slider steps over the others; changing the aspect moves the
+// resolution to that shape at the same height; Apply and profile load keep the two in step.
+namespace {
+bool Matches(const Mode& m, int aspect) {
+    uint32_t num, den;
+    ShapeFor(aspect, &num, &den);
+    if (!num || !den) return true;
+    const long long d = (long long)m.w * den - (long long)m.h * num;
+    return (d < 0 ? -d : d) <= (long long)den * 8;
+}
+bool Table(void* prof, Mode*& b, int& n) {
+    b = *reinterpret_cast<Mode**>(P8(prof) + 0x80);
+    Mode* e = *reinterpret_cast<Mode**>(P8(prof) + 0x84);
+    n = b && e > b ? (int)(e - b) : 0;
+    return n > 0;
+}
+void ShowResolution(int idx) {
+    if (!FrontEndVideoShowResolution(idx)) PcVideoShowResolution(idx);
+}
+}  // namespace
+
+void AdjustResolutionForAspect(void* prof, bool) {
     if (I(prof, 0x74) == 3) I(prof, 0x74) = 2;   // the retired "16:9+" value: plain 16:9
     const int a = I(prof, 0x74);
     if (a < 0 || a > 2) return;
     const int to = MatchingResolution(prof, a);
-    if (to < 0) return;
-    I(prof, 0x48) = to;
-    if (P8(prof)[0xC]) I(prof, 0x104) = to;
-    P8(prof)[0x33] = 1;   // video values changed: Apply runs ApplyVideoValues
+    if (to >= 0) {
+        I(prof, 0x48) = to;
+        if (P8(prof)[0xC]) I(prof, 0x104) = to;
+        P8(prof)[0x33] = 1;   // video values changed: Apply runs ApplyVideoValues
+    }
 }
+
+namespace {
+// The options screens' Resolution and Screen Aspect Ratio sliders (UI action handler 0x41E641).
+constexpr uint32_t kResolutionSliderSite = 0x00421256, kAspectSliderSite = 0x00421294;
+CallSitePatch* g_resSlider = nullptr;
+CallSitePatch* g_aspectSlider = nullptr;
+using SetFn = void(__attribute__((thiscall))*)(void*, int, uint32_t);
+
+__attribute__((thiscall)) void Hook_SetResolution(void* prof, int value, uint32_t save) {
+    Mode* b;
+    int n;
+    const int a = I(prof, 0x74), old = I(prof, 0x48);
+    if (a >= 0 && a <= 2 && Table(prof, b, n) && value >= 0 && value < n && !Matches(b[value], a)) {
+        const int dir = value >= old ? 1 : -1;
+        int pick = old;
+        for (int i = value; i >= 0 && i < n; i += dir)
+            if (Matches(b[i], a)) { pick = i; break; }
+        if (pick < 0 || pick >= n || !Matches(b[pick], a)) pick = old;
+        value = pick;
+        ShowResolution(value);
+    }
+    reinterpret_cast<SetFn>(kSetResolution)(prof, value, save);
+}
+
+__attribute__((thiscall)) void Hook_SetAspect(void* prof, int value, uint32_t save) {
+    reinterpret_cast<SetFn>(kSetAspect)(prof, value, save);
+    if (value < 0 || value > 2) return;
+    const int to = MatchingResolution(prof, value);
+    if (to < 0) return;
+    reinterpret_cast<SetFn>(kSetResolution)(prof, to, save);
+    ShowResolution(to);
+}
+}  // namespace
 namespace {
 // Loading a profile (CUserProfileManager::LoadGameState 0x40C6DB) or resetting it to defaults
 // (0x40CC5D) applies its stored resolution: a profile made elsewhere can hold a resolution of the
@@ -106,7 +143,7 @@ constexpr uint32_t kApplyVideoValues = 0x0040A7F0;
 constexpr uint32_t kApplyVideoSites[] = {0x0040C6DB, 0x0040CC5D};
 CallSitePatch* g_applyVideo[2] = {};
 __attribute__((thiscall)) void Hook_ApplyVideoValues(void* prof) {
-    AdjustResolutionForAspect(prof);
+    AdjustResolutionForAspect(prof, true);
     reinterpret_cast<TC0>(kApplyVideoValues)(prof);
 }
 }  // namespace
@@ -117,6 +154,9 @@ void InstallAspectResolution() {
                                             (void*)&Hook_ApplyVideoValues);
         n += g_applyVideo[i]->Enable();
     }
-    FVE_LOG("aspect: resolution follows Screen Aspect Ratio on Apply and profile load (%d/2)", n);
+    g_resSlider = new CallSitePatch("Aspect/ResolutionSlider", kResolutionSliderSite, kSetResolution, (void*)&Hook_SetResolution);
+    g_aspectSlider = new CallSitePatch("Aspect/AspectSlider", kAspectSliderSite, kSetAspect, (void*)&Hook_SetAspect);
+    const int sliders = g_resSlider->Enable() + g_aspectSlider->Enable();
+    FVE_LOG("aspect: resolution follows Screen Aspect Ratio on Apply and profile load (%d/2), sliders %d/2", n, sliders);
 }
 }  // namespace fve

@@ -25,6 +25,8 @@
 #include "hooks/patch.h"
 #include "input/gamepad.h"
 #include "ui/nui.h"
+#include "ui/quest_screens.h"
+#include "ui/exp_screen.h"
 
 namespace fve {
 namespace {
@@ -219,6 +221,8 @@ bool FindQuestFailed(void* qc, void*& respawn, void*& quit) {
         if (!Sane(c)) continue;
         if (!respawn) respawn = Child(c, "PC_RESPAWN_HELPER");
         if (!quit) quit = Child(c, "PC_QUIT_HELPER");
+        if (!respawn) respawn = Child(c, "UI_RESPAWN_HELPER");   // the console screens (ui/quest_screens)
+        if (!quit) quit = Child(c, "UI_QUIT_HELPER");
     }
     return respawn != nullptr;
 }
@@ -1215,9 +1219,44 @@ TC void PauseInput(void* self, const InputEvent* ev, void* processed) {
     reinterpret_cast<void(TC*)(void*, const InputEvent*, void*)>(kPauseInput)(self, ev, processed);
 }
 
+// The console quest start / quest completed screens (ui/quest_screens): A or B continues
+// (CTCQuestCompletionUI::Deactivate, 0x5E3DF0, what the PC input does for these two screens),
+// the d-pad and right stick scroll the description (UI events 6 / 7, as the PC's scroll keys).
+bool ConsoleQuestScreen(void* qc) {
+    return QuestScreensConsole() && Sane(qc) && At<uint8_t>(qc, 12) && !At<uint8_t>(qc, 28) && At<uint32_t>(qc, 32) <= 1;
+}
+constexpr uint8_t kPadDpadUp = 13, kPadDpadDown = 14;
+DWORD g_questScrollTick = 0;
+// The same right-stick scroll serves the console Experience Spending screen's description
+// (ui/exp_screen), whose helper shows the right stick.
+void QuestScrollFrame(void* player) {
+    void* qc = ThingComponent(player, kTciQuestCompletion);
+    if (!ConsoleQuestScreen(qc) && !ExperienceScreenConsole()) return;
+    float rs[2];
+    GamepadRightStick(rs);
+    if (rs[1] > -0.5f && rs[1] < 0.5f) { g_questScrollTick = 0; return; }
+    const DWORD now = GetTickCount();
+    if (g_questScrollTick && now - g_questScrollTick < 110) return;
+    g_questScrollTick = now;
+    SendUiEvent(rs[1] < 0 ? 6 : 7);
+}
+
 TC void QuestInput(void* self, const InputEvent* ev, void* processed) {
     if (ev && ev->device == 1 && GamepadConnected()) {
         void* qc = ThingComponent(At<void*>(self, 0x18), kTciQuestCompletion);
+        if (ConsoleQuestScreen(qc)) {
+            const bool ab = PadButton(ev, kPadA) || PadButton(ev, kPadB) || IsAction(self, kActSelect, ev) ||
+                            IsAction(self, kActBack, ev);
+            const bool up = PadButton(ev, kPadDpadUp), down = PadButton(ev, kPadDpadDown);
+            if (ab || up || down) {
+                if (Pressed(ev)) {
+                    if (ab) reinterpret_cast<void(TC*)(void*)>(0x005E3DF0)(qc);
+                    else SendUiEvent(up ? 6 : 7);
+                }
+                Performed(processed);
+                return;
+            }
+        }
         void *respawn, *quit;
         if (FindQuestFailed(qc, respawn, quit) && HandlePair(self, ev, processed, qc, respawn, quit, Pair::ButtonsNoBack))
             return;
@@ -1419,6 +1458,7 @@ void IngamePadFrame() {
     void* player = MainPlayer();
     if (!player) return;
     void *respawn, *quit;
+    QuestScrollFrame(player);
     if (void* qc = ThingComponent(player, kTciQuestCompletion))
         if (FindQuestFailed(qc, respawn, quit)) EnsureHighlight(qc, respawn, quit);
     void* inv = ThingComponent(player, kTciInventory);

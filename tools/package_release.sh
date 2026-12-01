@@ -22,5 +22,6 @@ CONF
 cp "$ROOT/third_party/DXVK-LICENSE" "$STAGE/FableVulkanEnhanced/licenses/DXVK-LICENSE.txt"
 cp "$ROOT/third_party/ZLIB-NG-LICENSE.md" "$STAGE/FableVulkanEnhanced/licenses/ZLIB-NG-LICENSE.md"
 cp "$ROOT/tools/release_readme.txt" "$STAGE/Albion Reforged - README.txt"
+cp "$ROOT/CHANGELOG.md" "$STAGE/Albion Reforged - CHANGELOG.md"
 (cd "$STAGE" && zip -q -r -X "../AlbionReforged-$VERSION.zip" .)
 echo "dist/AlbionReforged-$VERSION.zip"

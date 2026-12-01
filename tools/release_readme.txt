@@ -1,4 +1,4 @@
-ALBION REFORGED 0.1.0
+ALBION REFORGED 0.2.0
 A Vulkan, 4K and controller overhaul for Fable: The Lost Chapters (Steam)
 
 INSTALL
@@ -18,6 +18,9 @@ CONTROLLERS
   Xbox pads (XInput) and PlayStation DualSense / DualSense Edge / DualShock 4 over USB or
   Bluetooth work out of the box - no Steam Input or DS4Windows needed.
   Cross = A, Circle = B, Square = X, Triangle = Y, Options = Start, Create/Share = Back.
+
+WHAT'S NEW
+  See "Albion Reforged - CHANGELOG.md" in this package.
 
 UNINSTALL
   Delete d3d9.dll, the FableVulkanEnhanced folder, FableVulkanEnhanced.ini and

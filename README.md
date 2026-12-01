@@ -7,7 +7,7 @@
   <img alt="Game" src="https://img.shields.io/badge/game-Fable%3A%20The%20Lost%20Chapters%20(Steam)-9c6b22">
   <img alt="Renderer" src="https://img.shields.io/badge/renderer-Vulkan%20via%20DXVK%203.2-a3283c">
   <img alt="Controllers" src="https://img.shields.io/badge/controllers-Xbox%20%7C%20DualSense%20%7C%20DualShock%204-3a7d44">
-  <img alt="Status" src="https://img.shields.io/badge/status-0.1.0%20preview-e9c46a">
+  <img alt="Status" src="https://img.shields.io/badge/status-0.2.0-e9c46a">
 </p>
 
 <p align="center">
@@ -89,6 +89,7 @@ Every setting appears in the game's **Video Options** and is saved to `FableVulk
 | Experimental Render Interpolation | On · Off | Off | immediately |
 | Modern Fullscreen Handling | On · Off | On | next display reset |
 | UI Scale | 100 % … 250 % · Auto | 100 % | next launch |
+| Screen Aspect Ratio *(game setting)* | Auto · 4:3 · 16:9 | Auto | on Apply — the Resolution list then offers only that shape (up to 2880×2160 for 4:3, 3840×2160 for 16:9 on a 4K screen) |
 | Field of View | Default · +5° … +30° | Default | immediately |
 | Walking Camera Bob | On · Off | On | immediately |
 | Cinematic Black Bars | On · Off | Off | immediately |
@@ -122,6 +123,10 @@ Every setting appears in the game's **Video Options** and is saved to `FableVulk
 * **Hero menus.** Back opens them, B closes them from the first page, and spells and items are assigned
   to slots the console way.
 * **The title screen** says *Press Any Button To Continue* while a pad is connected, and any button does.
+* **Console screens in place of the PC windows.** While a pad is in use, the Quest Start and Quest
+  Completed screens, the Heroes' Guild quest board and the Experience Spending screen open in their
+  console layouts (A / B to continue, the right stick scrolls descriptions). With keyboard and mouse
+  you get the PC windows as before.
 
 ## Building from source
 
